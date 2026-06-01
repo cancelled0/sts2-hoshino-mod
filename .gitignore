@@ -1,0 +1,38 @@
+# Godot 4+
+.godot/
+/android/
+/exported/
+/build/
+
+# Export credentials (may contain sensitive keys)
+export_credentials.cfg
+export_presets.cfg
+
+# .NET / Mono
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+.vs/
+**/.mono/
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# Build artifacts
+*.pdb
+*.mdb
+*.apk
+*.aab
