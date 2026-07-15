@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using hoshino_armed.src.Card;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -10,7 +11,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace hoshino_armed.src.Card.cards.basic
 {
-    public sealed class DefendHoshino : CardModel
+    public sealed class DefendHoshino : HoshinoCardModel
     {
         public override bool GainsBlock => true;
 

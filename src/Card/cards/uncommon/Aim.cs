@@ -30,7 +30,7 @@ namespace hoshino_armed.src.Card.cards.uncommon
         }
 
         protected override void OnUpgrade() {
-         AddKeyword(CardKeyword.Retain)
+            AddKeyword(CardKeyword.Retain);
         }
     }
 }

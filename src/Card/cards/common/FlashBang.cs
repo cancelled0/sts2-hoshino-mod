@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using hoshino_armed.src.Card;
@@ -21,6 +22,10 @@ namespace hoshino_armed.src.Card.cards.common
             CardKeyword.Exhaust
             ];
 
+        protected override List<DynamicVar> CanonicalVars => [
+            new PowerVar<WeakPointPower>(2m)
+        ];
+
         public FlashBang():
             base(1, CardType.Skill, CardRarity.Common, TargetType.AllEnemies)
             { 
@@ -28,11 +33,13 @@ namespace hoshino_armed.src.Card.cards.common
 
         protected override async Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay)
         {
-            await PowerCmd.Apply<WeakPointPower>(cardPlay.Target, 2m, base.Owner.Creature, this);
+            await PowerCmd.Apply<WeakPointPower>(cardPlay.Target, base.DynamicVars["WeakPointPower"].BaseValue, base.Owner.Creature, this);
+            await PowerCmd.Apply<VulnerablePower>(cardPlay.Target, 1m, base.Owner.Creature, this);
         }
 
         protected override void OnUpgrade()
         {
+            base.DynamicVars["WeakPointPower"].UpgradeValueBy(1m);
             AddKeyword(CardKeyword.Retain);
         }
     

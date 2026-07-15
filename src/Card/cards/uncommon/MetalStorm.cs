@@ -1,3 +1,4 @@
+using hoshino_armed.src.Card;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Commands;
@@ -11,7 +12,7 @@ namespace hoshino_armed.src.Card.cards.uncommon
 {
     //金属风暴
     //Xc，对随机敌人造成5点伤害2X次
-    public sealed class MetalStorm : CardModel
+    public sealed class MetalStorm : HoshinoCardModel
     {
         protected override bool HasEnergyCostX => true;
 

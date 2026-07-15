@@ -1,5 +1,6 @@
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -12,11 +13,13 @@ using System.Threading.Tasks;
 
 namespace hoshino_armed.src.Card.cards.rare
 {
+    //收获日
     //1c攻击,对所有敌人造成3点伤害3次，每有一次未被格挡的攻击，获得4金币，消耗
     public sealed class PayDay : HoshinoCardModel
     {
         protected override List<DynamicVar> CanonicalVars => [
             new DamageVar(3m, ValueProp.Move),
+            new RepeatVar(3),
             new GoldVar("Gold", 4)
             ];
 
@@ -34,24 +37,20 @@ namespace hoshino_armed.src.Card.cards.rare
             if (CombatState == null) return;
 
             var enemies = CombatState.Enemies.Where(e => e.IsAlive).ToList();
-            //遍历所有敌人3次，检查是否实际造成了伤害
-            for (int i = 0; i < 3; i++)
+            await using var attackContext = await AttackCommand.CreateContextAsync(CombatState, this);
+
+            for (int i = 0; i < DynamicVars.Repeat.BaseValue; i++)
             {
                 foreach (var enemy in enemies)
                 {
-                    decimal HpBefore = enemy.CurrentHp;
-                await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue)
-                .FromCard(this) // 攻击来源
-                .Targeting(enemy) // 攻击目标
-                .WithHitFx("vfx/vfx_attack_slash") // 攻击特效
-                .Execute(context); // 执行攻击效果
-
-                    decimal HpChange = HpBefore - enemy.CurrentHp;
-                    if (HpChange > 0)
+                    var results = (await CreatureCmd.Damage(context, enemy, base.DynamicVars.Damage.BaseValue, ValueProp.Move, this)).ToList();
+                    attackContext.AddHit(results);
+                    var result = results.FirstOrDefault();
+                    if (result != null && result.UnblockedDamage > 0)
                     {
                         await PlayerCmd.GainGold(
-                            (decimal)base.DynamicVars.Gold.BaseValue,
-                                base.Owner
+                            base.DynamicVars.Gold.BaseValue,
+                            base.Owner
                         );
                     }
                 }

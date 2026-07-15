@@ -15,10 +15,11 @@ namespace hoshino_armed.src.Card.cards.common
 
     //双重射击
     //1c攻击，造成6点伤害两次
-    public sealed class BioShoot : CardModel
+    public sealed class BioShoot : HoshinoCardModel
     {
         protected override List<DynamicVar> CanonicalVars => [
-            new DamageVar(6m, ValueProp.Move)
+            new DamageVar(6m, ValueProp.Move),
+            new RepeatVar(2)
             ];
 
         public BioShoot() :
@@ -30,7 +31,7 @@ namespace hoshino_armed.src.Card.cards.common
         {
 
             ArgumentNullException.ThrowIfNull(cardplay.Target, "cardPlay.Target");
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < DynamicVars.Repeat.BaseValue; i++)
             {
                 await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
              .FromCard(this) // 攻击来源

@@ -1,0 +1,13 @@
+{
+  "BERETTA_M92F.title": "伯莱塔M92F",
+  "BERETTA_M92F.description": "每当你触发一张反击牌，对一名随机敌人造成{Damage}点伤害。",
+
+  "BROKEN_WING_BUTTERFLY.title": "折翼蝴蝶",
+  "BROKEN_WING_BUTTERFLY.description": "每当你触发一张反击牌，你的下一张攻击牌造成的伤害提高25%。",
+
+  "SUPPORT_DRONE.title": "支援无人机",
+  "SUPPORT_DRONE.description": "你每在一回合内造成5次伤害，给予全体敌人一层易伤。",
+
+  "GOLDEN_SHRIMP.title": "黄金虾球",
+  "GOLDEN_SHRIMP.description": "拾起时，增加{MaxHp}点最大生命值，然后失去{HpLoss}点生命。"
+}

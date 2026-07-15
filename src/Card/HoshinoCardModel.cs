@@ -14,11 +14,22 @@ using hoshino_armed.src.Power;
 namespace hoshino_armed.src.Card
 {
     /// <summary>
+    /// 反击遗物接口。实现此接口的遗物会在任意反击牌触发时收到通知。
+    /// </summary>
+    public interface ICounterRelic
+    {
+        Task OnCounterTriggered(PlayerChoiceContext? cc, HoshinoCardModel.CounterTrigger trigger, HoshinoCardModel card);
+    }
+
+    /// <summary>
     /// Hoshino 角色卡牌基类。继承 CardModel，提供反击牌三种触发条件、统一反击逻辑、回合结束效果等通用功能。
     /// </summary>
     public abstract class HoshinoCardModel : CardModel
     {
         // ==================== 反击牌系统 ====================
+
+        /// <summary>防止同一张牌在单次触发链中重入（无限循环防护）。</summary>
+        private bool _isCounterTriggering;
 
         /// <summary>
         /// 反击触发条件类型。
@@ -46,9 +57,31 @@ namespace hoshino_armed.src.Card
         // === 公共 ===
 
         /// <summary>
-        /// 反击后卡牌去向。默认 <see cref="PileType.Discard"/>（弃置），可重写为 <see cref="PileType.Exhaust"/>（消耗）。
+        /// 反击专属重放加成（仅影响反击触发，不影响 OnPlay）。由 <see cref="AddCounterRepeatBonus"/> 累加。
+        /// </summary>
+        private int _counterRepeatBonus;
+
+        /// <summary>
+        /// 反击后卡牌去向。默认 <see cref="PileType.Discard"/>（弃置）。
+        /// 可重写为 <see cref="PileType.Hand"/>（回手，下次可再次触发）或 <see cref="PileType.Exhaust"/>（消耗）。
         /// </summary>
         protected virtual PileType CounterResultPile => PileType.Discard;
+
+        /// <summary>
+        /// 反击专属重放加成（只读）。仅供 ComboPower 等反击专属效果修改。
+        /// </summary>
+        public int CounterRepeatBonus => _counterRepeatBonus;
+
+        /// <summary>
+        /// 反击效果实际重复执行次数。
+        /// = 1 + BaseReplayCount（游戏本体重放，流入反击） + CounterRepeatBonus（反击专属加成，不流入 OnPlay）。
+        /// </summary>
+        public int CounterRepeatCount => 1 + BaseReplayCount + _counterRepeatBonus;
+
+        /// <summary>
+        /// 增量增加反击专属重放次数。
+        /// </summary>
+        public void AddCounterRepeatBonus(int delta) => _counterRepeatBonus += delta;
 
         /// <summary>
         /// 当任意反击牌触发后，手牌中所有 HoshinoCardModel 会收到此通知。
@@ -57,6 +90,17 @@ namespace hoshino_armed.src.Card
         protected virtual Task OnCounterTriggered(PlayerChoiceContext? cc, CounterTrigger trigger)
         {
             return Task.CompletedTask;
+        }
+
+        private void ApplyPreTriggerPowerBonuses(CounterTrigger trigger)
+        {
+            var powers = Owner?.Creature?.Powers;
+            if (powers == null) return;
+            foreach (var power in powers)
+            {
+                if (power is IHoshinoCounterPower counterPower)
+                    counterPower.BeforeCounterTrigger(this, trigger);
+            }
         }
 
         private async Task BroadcastCounterTrigger(PlayerChoiceContext? cc, CounterTrigger trigger)
@@ -79,6 +123,15 @@ namespace hoshino_armed.src.Card
                         await counterPower.OnCounterTriggered(cc, trigger);
                 }
             }
+
+            var relics = Owner?.Relics;
+            if (relics != null)
+            {
+                foreach (var relic in relics.OfType<ICounterRelic>())
+                {
+                    await relic.OnCounterTriggered(cc, trigger, this);
+                }
+            }
         }
 
         // === 触发条件 1: 受到伤害时 ===
@@ -90,6 +143,13 @@ namespace hoshino_armed.src.Card
         protected virtual Task OnCounterDamaged(PlayerChoiceContext cc, Creature dealer)
         {
             return Task.CompletedTask;
+        }
+
+        private bool CanTriggerCounter()
+        {
+            if (Owner?.Creature == null)
+                return false;
+            return !Owner.Creature.HasPower<DefenseFormPower>();
         }
 
         public override async Task BeforeDamageReceived(
@@ -104,10 +164,20 @@ namespace hoshino_armed.src.Card
             if (!IsInHand()) return;
             if (target != Owner.Creature) return;
             if (dealer == null || dealer == Owner.Creature) return;
+            if (_isCounterTriggering) return;
+            if (!CanTriggerCounter()) return;
 
-            await OnCounterDamaged(choiceContext, dealer);
+            ApplyPreTriggerPowerBonuses(CounterTrigger.OnDamaged);
+            _isCounterTriggering = true;
+            int repeat = CounterRepeatCount;
+            for (int r = 0; r < repeat; r++)
+            {
+                await OnCounterDamaged(choiceContext, dealer);
+            }
+            _counterRepeatBonus = 0;
             await BroadcastCounterTrigger(choiceContext, CounterTrigger.OnDamaged);
             await MoveToCounterResultPile(choiceContext);
+            _isCounterTriggering = false;
         }
 
         // === 触发条件 2: 失去生命时 ===
@@ -126,16 +196,26 @@ namespace hoshino_armed.src.Card
             if (delta >= 0) return;
             if (!IsInHand()) return;
             if (creature != Owner.Creature) return;
+            if (_isCounterTriggering) return;
+            if (!CanTriggerCounter()) return;
 
-            await OnCounterHpLost(delta);
+            ApplyPreTriggerPowerBonuses(CounterTrigger.OnHpLost);
+            _isCounterTriggering = true;
+            int repeat = CounterRepeatCount;
+            for (int r = 0; r < repeat; r++)
+            {
+                await OnCounterHpLost(delta);
+            }
+            _counterRepeatBonus = 0;
             await BroadcastCounterTrigger(null, CounterTrigger.OnHpLost);
             await MoveToCounterResultPile();
+            _isCounterTriggering = false;
         }
 
         // === 触发条件 3: 打出符合条件的牌时 ===
 
         /// <summary>
-        /// 判断打出的牌是否符合反击条件。子类重写以实现过滤逻辑（如"打出攻击牌时"）。
+        /// 判断打出的牌是否符合反击条件。子类重写以实现过滤逻辑。
         /// </summary>
         protected virtual bool ShouldTriggerOnCardPlayed(CardPlay cardPlay)
         {
@@ -155,13 +235,23 @@ namespace hoshino_armed.src.Card
             if (!IsCounterCard || Trigger != CounterTrigger.OnCardPlayed) return;
             if (!IsInHand()) return;
             if (!ShouldTriggerOnCardPlayed(cardPlay)) return;
+            if (_isCounterTriggering) return;
+            if (!CanTriggerCounter()) return;
 
-            await OnCounterCardPlayed(context, cardPlay);
+            ApplyPreTriggerPowerBonuses(CounterTrigger.OnCardPlayed);
+            _isCounterTriggering = true;
+            int repeat = CounterRepeatCount;
+            for (int r = 0; r < repeat; r++)
+            {
+                await OnCounterCardPlayed(context, cardPlay);
+            }
+            _counterRepeatBonus = 0;
             await BroadcastCounterTrigger(context, CounterTrigger.OnCardPlayed);
             await MoveToCounterResultPile(context);
+            _isCounterTriggering = false;
         }
 
-        
+
         // === 公共工具 ===
 
         private bool IsInHand()
@@ -184,17 +274,14 @@ namespace hoshino_armed.src.Card
         /// </summary>
         private async Task MoveToCounterResultPile()
         {
-            await CardPileCmd.Add(this, CounterResultPile);
+            if (CounterResultPile == PileType.Exhaust)
+                await CardPileCmd.Add(this, PileType.Exhaust);
+            else if (CounterResultPile == PileType.Hand)
+                await CardPileCmd.Add(this, PileType.Hand);
+            else
+                await CardPileCmd.Add(this, PileType.Discard);
         }
 
-        // ==================== 回合结束效果系统 ====================
-
-        /// <summary>
-        /// 回合结束时在手牌中触发。重写此属性返回 true 并重写 <see cref="CardModel.OnTurnEndInHand"/> 实现效果。
-        /// </summary>
-        public override bool HasTurnEndInHandEffect => false;
-
-        // ==================== 构造器 ====================
 
         protected HoshinoCardModel(int canonicalEnergyCost, CardType type, CardRarity rarity, TargetType targetType, bool shouldShowInCardLibrary = true)
             : base(canonicalEnergyCost, type, rarity, targetType, shouldShowInCardLibrary)

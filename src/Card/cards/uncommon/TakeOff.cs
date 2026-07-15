@@ -1,3 +1,4 @@
+using hoshino_armed.src.Card;
 using hoshino_armed.src.Power;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -12,8 +13,8 @@ using System.Threading.Tasks;
 namespace hoshino_armed.src.Card.cards.uncommon
 {
     //裸衣
-    //1c技能，在这一回合，你的攻击牌额外打出一次，你的技能牌费用+1
-    public sealed class TakeOff : CardModel
+    //1c技能，在这一回合，你的攻击牌会额外打出一次，你的技能牌费用+1
+    public sealed class TakeOff : HoshinoCardModel
     {
         public TakeOff():
             base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) 

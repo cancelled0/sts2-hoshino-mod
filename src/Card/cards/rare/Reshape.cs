@@ -1,3 +1,5 @@
+using hoshino_armed.src.Card;
+using hoshino_armed.src.Card.cards;
 using MegaCrit.Sts2.Core.Models;
 using System;
 using System.Collections.Generic;
@@ -10,9 +12,10 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace hoshino_armed.src.Card.cards.rare
 {
+    //重塑现实
     //2c技能，虚无，将一张第三只手放入你的手牌
 
-    public sealed class Reshape : CardModel
+    public sealed class Reshape : HoshinoCardModel
     {
         protected override List<DynamicVar> CanonicalVars => [
             new CardsVar(1)

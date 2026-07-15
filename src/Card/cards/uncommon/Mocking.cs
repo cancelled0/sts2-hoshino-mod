@@ -1,3 +1,4 @@
+using hoshino_armed.src.Card;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -11,7 +12,7 @@ namespace hoshino_armed.src.Card.cards.uncommon
 {
     // 嘲讽
     // 1c能力，敌方在他自己的回合受到的伤害+2
-    public sealed class Mocking : CardModel
+    public sealed class Mocking : HoshinoCardModel
     {
 
         protected override List<DynamicVar> CanonicalVars => [

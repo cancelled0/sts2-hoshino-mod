@@ -1,0 +1,14 @@
+{
+    "HOSHINO.title": "星野",
+    "HOSHINO.titleObject": "星野",
+    "HOSHINO.description": "一个擅长反击战术的武装少女。\n利用反击牌和弱点标记体系来掌控战场。",
+    "HOSHINO.possessiveAdjective": "她的",
+    "HOSHINO.pronounObject": "她",
+    "HOSHINO.pronounPossessive": "她的",
+    "HOSHINO.pronounSubject": "她",
+    "HOSHINO.cardsModifierDescription": "星野的卡牌现在会出现在奖励和商店中。",
+    "HOSHINO.cardsModifierTitle": "星野卡牌",
+    "HOSHINO.eventDeathPrevention": "我还不能倒下……！",
+    "HOSHINO.goldMonologue": "[sine]这些金币应该够买弹药了……[/sine]",
+    "HOSHINO.unlockText": "用[pink]{Prerequisite}[/pink]进行一局游戏来解锁这个角色。"
+}

@@ -1,3 +1,4 @@
+using hoshino_armed.src.Card;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -12,11 +13,11 @@ using System.Threading.Tasks;
 namespace hoshino_armed.src.Card.cards.common
 {
     //斩断过去
-    //0c技能，失去2点生命，抽一张牌，选择手牌中的一张牌打出并消耗
-    public sealed class CutOffThePast : CardModel
+    //0c技能，失去3点生命，抽一张牌，选择手牌中的一张牌打出并消耗
+    public sealed class CutOffThePast : HoshinoCardModel
     {
         protected override List<DynamicVar> CanonicalVars => [
-            new HpLossVar(2m)
+            new HpLossVar(3m)
         ];
 
         public CutOffThePast() :
@@ -26,7 +27,7 @@ namespace hoshino_armed.src.Card.cards.common
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
         {
-            // 失去2点生命
+            // 失去3点生命
             await CreatureCmd.Damage(choiceContext, base.Owner.Creature,
                 base.DynamicVars.HpLoss.BaseValue,
                 ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move, this);

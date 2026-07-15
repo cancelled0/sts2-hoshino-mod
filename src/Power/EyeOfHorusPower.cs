@@ -17,11 +17,6 @@ namespace hoshino_armed.src.Power
     {
         //荷鲁斯之眼buff
         //你的回合开始时，对随机一名敌人施加一层weakpoint，你对weakpoint的目标造成的伤害+Amount%
-        private const string _damageIncrease = "DamageIncrease";
-
-        protected override List<DynamicVar> CanonicalVars => [
-            new DynamicVar(_damageIncrease, Amount)
-            ];
 
         public override PowerType Type => PowerType.Buff;
 
@@ -45,7 +40,7 @@ namespace hoshino_armed.src.Power
             {
                 return 1m;
             }
-            return 1m + base.Amount / 100m;
+            return 1m + Amount / 100m;
         }
 
         public override async Task AfterSideTurnStart(CombatSide side, CombatState combatState)
@@ -63,7 +58,7 @@ namespace hoshino_armed.src.Power
             Creature target = base.Owner.Player.RunState.Rng.CombatTargets.NextItem(enemies);
             if (target != null)
             {
-                await PowerCmd.Apply<WeakPointPower>(target, 1, base.Owner, null);
+                await PowerCmd.Apply<WeakPointPower>(target, 1m, base.Owner, null);
             }
         }
     }

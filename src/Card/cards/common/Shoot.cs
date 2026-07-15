@@ -1,3 +1,6 @@
+using hoshino_armed.src.Card;
+using hoshino_armed.src.Power;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Commands;
@@ -6,14 +9,12 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
-using hoshino_armed.src.Power;
-using System;
 
 namespace hoshino_armed.src.Card.cards.common
 {
     //拔枪射击
     //1c攻击，造成7点伤害，目标在本回合失去3点力量
-    public sealed class Shoot : CardModel
+    public sealed class Shoot : HoshinoCardModel
     {
         protected override List<DynamicVar> CanonicalVars => [
             new DamageVar(7m, ValueProp.Move),

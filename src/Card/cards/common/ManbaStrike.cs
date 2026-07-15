@@ -3,7 +3,6 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using System;
 using System.Collections.Generic;
@@ -13,12 +12,16 @@ using System.Threading.Tasks;
 namespace hoshino_armed.src.Card.cards.common
 {
     //肘击，
-    //1c，造成7点伤害，移除目标的一个正面buff
+    //1c，造成9点伤害，移除目标的一个正面buff，消耗
     public sealed class ManbaStrike : HoshinoCardModel
     {
         protected override List<DynamicVar> CanonicalVars => [
-            new DamageVar(7m, ValueProp.Move)
+            new DamageVar(9m, ValueProp.Move)
         ];
+
+        public override List<CardKeyword> CanonicalKeywords => [
+            CardKeyword.Exhaust
+            ];
 
         public ManbaStrike() :
             base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)

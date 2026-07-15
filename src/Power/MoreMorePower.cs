@@ -18,10 +18,6 @@ namespace hoshino_armed.src.Power
 
         public override bool AllowNegative => false;
 
-        protected override List<DynamicVar> CanonicalVars => [
-            new HealVar(Amount)
-            ];
-
         public override async Task AfterCurrentHpChanged(Creature creature, decimal delta)
         {
             if (creature != Owner)
@@ -39,9 +35,8 @@ namespace hoshino_armed.src.Power
 
             if (!base.Owner.IsDead)
             {
-                decimal healHp = base.DynamicVars.Heal.BaseValue;
                 Flash();
-                await CreatureCmd.Heal(base.Owner, healHp);
+                await CreatureCmd.Heal(base.Owner, Amount);
             }
         }
     }

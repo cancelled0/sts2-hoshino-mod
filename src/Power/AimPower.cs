@@ -23,7 +23,8 @@ namespace hoshino_armed.src.Power
 
         public override Task BeforeAttack(AttackCommand command)
         {
-            if (_consumed || Amount <= 0 || command.Attacker != base.Owner || !command.DamageProps.IsPoweredAttack())
+            _consumed = false;
+            if (Amount <= 0 || command.Attacker != base.Owner || !command.DamageProps.IsPoweredAttack())
                 return Task.CompletedTask;
             _consumed = true;
             return Task.CompletedTask;

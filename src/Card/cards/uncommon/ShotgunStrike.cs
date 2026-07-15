@@ -1,3 +1,5 @@
+using hoshino_armed.src.Card;
+using hoshino_armed.src.Power;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -8,13 +10,12 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
-using hoshino_armed.src.Power;
 
 namespace hoshino_armed.src.Card.cards.uncommon
 {
     //霰弹轰击
     //2c，对所有敌人造成11点伤害，至少有一个敌人存在弱点标记：击晕所有带有弱点标记的敌人并清除弱点标记，消耗这张牌
-    public sealed class ShotgunStrike : CardModel
+    public sealed class ShotgunStrike : HoshinoCardModel
     {
         protected override bool ShouldGlowGoldInternal => base.CombatState?.HittableEnemies.Any((Creature e) => e.HasPower<WeakPointPower>()) ?? false;
 

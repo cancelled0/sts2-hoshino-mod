@@ -1,3 +1,4 @@
+using hoshino_armed.src.Card;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -11,11 +12,11 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace hoshino_armed.src.Card.cards.uncommon
 {
     //背水一战
-    //1c攻击，造成等同于你已经失去的生命值的伤害，失去3点生命
-    public sealed class FightToDeath: CardModel
+    //1c攻击，造成等同于你已经失去的生命值0.75倍的伤害，失去3点生命
+    public sealed class FightToDeath: HoshinoCardModel
     {
         protected override List<DynamicVar> CanonicalVars => [
-             new DynamicVar("Rate", 1m),
+             new DynamicVar("Rate", 0.75m),
              new HpLossVar(3m)
             ];
         public FightToDeath() :
@@ -40,7 +41,7 @@ namespace hoshino_armed.src.Card.cards.uncommon
 
         protected override void OnUpgrade()
         {
-            base.DynamicVars["Rate"].UpgradeValueBy(0.25m);//1.25倍失去生命值
+            base.DynamicVars["Rate"].UpgradeValueBy(0.25m);//1倍失去生命值
         }
     }
 

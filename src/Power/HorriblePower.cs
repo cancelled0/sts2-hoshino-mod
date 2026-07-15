@@ -17,11 +17,6 @@ namespace hoshino_armed.src.Power
     {
         //持有这个效果时，在每回合结束时，将一张shadow洗入弃牌堆
         //你攻击带有weakpoint的目标时，造成（1+Amount）*weakpoint倍的伤害
-        private const string _damageIncrease = "DamageIncrease";
-
-        protected override List<DynamicVar> CanonicalVars => [
-            new DynamicVar(_damageIncrease, Amount)
-            ];
 
         public override PowerType Type => PowerType.Buff;
 
@@ -46,8 +41,8 @@ namespace hoshino_armed.src.Power
                 return 1m;
             }
             
-            int Basecount = (1+base.DynamicVars[_damageIncrease].IntValue)* target.GetPowerAmount<WeakPointPower>();
-            return Basecount;
+            int weakPointAmount = target.GetPowerAmount<WeakPointPower>();
+            return 1m + Amount * weakPointAmount;
         }
 
         public override async Task AfterTurnEnd(PlayerChoiceContext choiceContext, CombatSide side)

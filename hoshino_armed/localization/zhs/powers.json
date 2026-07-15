@@ -1,5 +1,11 @@
 {
+    "COMBO_POWER.title": "体术连击",
+    "COMBO_POWER.description": "你的下一张反击牌额外触发一次。",
+
     "MORE_MORE.title":"再来，再来",
     "MORE_MORE.description":"失去生命时，回复生命",
-    "MORE_MORE_smartDescription":"每当你失去生命时，回复{Amount}点生命"
+    "MORE_MORE_smartDescription":"每当你失去生命时，回复{Amount}点生命",
+
+    "BUTTERFLY_DAMAGE_UP_POWER.title": "折翼之力",
+    "BUTTERFLY_DAMAGE_UP_POWER.description": "你的下一张攻击牌造成的伤害提高25%。"
 }

@@ -15,15 +15,16 @@ namespace hoshino_armed.src.Card.cards.ancient
 {
     // 复仇
     // 0c，保留，抽1张牌，给予所有敌人2层易伤
-    // 反击：受到伤害时，对所有敌人造成6点伤害3次，给予所有敌人6层灼烧
+    // 反击：受到伤害时，对所有敌人造成7点伤害3次，给予所有敌人5层灼烧
     public sealed class Revenge : HoshinoCardModel
     {
         public override bool IsCounterCard => true;
 
         protected override List<DynamicVar> CanonicalVars => [
             new PowerVar<VulnerablePower>(2m),
-            new DamageVar(6m, ValueProp.Move),
-            new PowerVar<BurnedPower>(5m),
+            new DamageVar(5m, ValueProp.Move),
+            new RepeatVar(3),
+            new PowerVar<BurnedPower>(4m),
         ];
 
         public override List<CardKeyword> CanonicalKeywords => [
@@ -49,7 +50,7 @@ namespace hoshino_armed.src.Card.cards.ancient
 
         protected override async Task OnCounterDamaged(PlayerChoiceContext cc, Creature dealer)
         {
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < DynamicVars.Repeat.BaseValue; i++)
             {
                 await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
                     .FromCard(this)
@@ -66,9 +67,9 @@ namespace hoshino_armed.src.Card.cards.ancient
 
         protected override void OnUpgrade()
         {
-            DynamicVars.Vulnerable.UpgradeValueBy(1m); // 2→3
-            DynamicVars.Damage.UpgradeValueBy(2m);      // 6→8
-            DynamicVars["BurnedPower"].UpgradeValueBy(1m);       // 5→6
+            DynamicVars.Vulnerable.UpgradeValueBy(1m); 
+            DynamicVars.Damage.UpgradeValueBy(2m); 
+            DynamicVars["BurnedPower"].UpgradeValueBy(1m); 
         }
     }
 }

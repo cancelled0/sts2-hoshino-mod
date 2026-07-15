@@ -1,10 +1,11 @@
+using hoshino_armed.src.Card;
+using hoshino_armed.src.Power;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
-using hoshino_armed.src.Power;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -12,7 +13,7 @@ namespace hoshino_armed.src.Card.cards.rare
 {
     //奇袭
     //1c，能力，每回合你第一次触发反击牌时，抽两张牌
-    public sealed class SpecialAttack : CardModel
+    public sealed class SpecialAttack : HoshinoCardModel
     {
         protected override List<DynamicVar> CanonicalVars => [
             new CardsVar(2)

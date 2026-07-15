@@ -1,3 +1,4 @@
+using hoshino_armed.src.Card;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Commands;
@@ -11,7 +12,7 @@ namespace hoshino_armed.src.Card.cards.common
 {
     // 爆甲
     // 1c，失去所有格挡，对所有敌人造成等同于失去格挡值双倍的伤害
-    public sealed class BreakArmor : CardModel
+    public sealed class BreakArmor : HoshinoCardModel
     {
         public BreakArmor() :
             base(1, CardType.Attack, CardRarity.Common, TargetType.AllEnemies)

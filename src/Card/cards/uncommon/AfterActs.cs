@@ -16,6 +16,10 @@ namespace hoshino_armed.src.Card.cards.uncommon
     //1c能力，当你打出一张反击牌时，直到你的回合结束，获得2点力量
     public sealed class AfterActs : HoshinoCardModel
     {
+        protected override List<DynamicVar> CanonicalVars => [
+            new PowerVar<AfterActPower>(2m)
+        ];
+
         public AfterActs():
             base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
         {
@@ -23,7 +27,7 @@ namespace hoshino_armed.src.Card.cards.uncommon
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
         {
-            await PowerCmd.Apply<AfterActPower>(cardPlay.Target, 2m, base.Owner.Creature, this);
+            await PowerCmd.Apply<AfterActPower>(cardPlay.Target, base.DynamicVars["AfterActPower"].BaseValue, base.Owner.Creature, this);
         }
         protected override void OnUpgrade()
         {

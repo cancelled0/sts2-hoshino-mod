@@ -1,3 +1,5 @@
+using hoshino_armed.src.Card;
+using hoshino_armed.src.Power;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -11,20 +13,16 @@ using System.Threading.Tasks;
 
 namespace hoshino_armed.src.Card.cards.common
 {
-    public sealed class Shield : CardModel
+    public sealed class Shield : HoshinoCardModel
     {
 
         //举盾
-        //2c技能，保留，获得16点格挡
+        //2c技能，获得12点格挡，进入防御姿态
 
         public override bool GainsBlock => true;
 
         protected override List<DynamicVar> CanonicalVars => [
-            new BlockVar(16m,ValueProp.Move)
-            ];
-
-        public override List<CardKeyword> CanonicalKeywords => [
-            CardKeyword.Retain
+            new BlockVar(12m, ValueProp.Move)
             ];
 
         public Shield() :
@@ -35,8 +33,10 @@ namespace hoshino_armed.src.Card.cards.common
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
         {
             await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);
+            await PowerCmd.Remove<AttackFormPower>(Owner.Creature);
+            await PowerCmd.Apply<DefenseFormPower>(Owner.Creature, 1m, Owner.Creature, this);
         }
-
+         
         protected override void OnUpgrade()
         {
             DynamicVars.Block.UpgradeValueBy(4m);//+4格挡

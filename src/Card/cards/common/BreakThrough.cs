@@ -1,3 +1,5 @@
+using hoshino_armed.src.Card;
+using hoshino_armed.src.Power;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,13 +12,12 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
-using hoshino_armed.src.Power;
 
 namespace hoshino_armed.src.Card.cards.common
 {
     //集中突破
     //1c攻击，造成8点伤害，目标有weakpoint时：对其他敌人造成等量伤害，目标的weakpoint层数-1
-    public sealed class BreakThrough : CardModel
+    public sealed class BreakThrough : HoshinoCardModel
     {
         protected override List<DynamicVar> CanonicalVars => [
             new DamageVar(8m, ValueProp.Move)

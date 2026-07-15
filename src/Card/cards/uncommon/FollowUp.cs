@@ -17,7 +17,9 @@ namespace hoshino_armed.src.Card.cards.uncommon
         public override bool IsCounterCard => true;
 
         protected override List<DynamicVar> CanonicalVars => [
-            new DamageVar(2m, ValueProp.Move)
+            new DamageVar(2m, ValueProp.Move),
+            new RepeatVar(3),
+            new PowerVar<DamageIncreasePower>(4m)
         ];
 
         public override List<CardKeyword> CanonicalKeywords => [
@@ -33,7 +35,7 @@ namespace hoshino_armed.src.Card.cards.uncommon
         {
             if (cc != null)
             {
-                for (int i = 0; i < 3; i++)
+                for (int i = 0; i < DynamicVars.Repeat.BaseValue; i++)
                 {
                     await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
                         .FromCard(this)
@@ -45,13 +47,14 @@ namespace hoshino_armed.src.Card.cards.uncommon
 
             foreach (var enemy in base.CombatState.HittableEnemies)
             {
-                await PowerCmd.Apply<DamageIncreasePower>(enemy, 4m, base.Owner.Creature, this);
+                await PowerCmd.Apply<DamageIncreasePower>(enemy, base.DynamicVars["DamageIncreasePower"].BaseValue, base.Owner.Creature, this);
             }
         }
 
         protected override void OnUpgrade()
         {
             DynamicVars.Damage.UpgradeValueBy(1m);
+            DynamicVars["DamageIncreasePower"].UpgradeValueBy(1m);
         }
     }
 }

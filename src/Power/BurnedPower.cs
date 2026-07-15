@@ -26,10 +26,6 @@ namespace hoshino_armed.src.Power
 
         public override bool AllowNegative => false;
 
-        protected override List<DynamicVar> CanonicalVars => [
-            new DamageVar(Amount, ValueProp.Move)
-            ];
-
         private bool _isProcessing;
 
        public override async Task AfterDamageReceived(PlayerChoiceContext choiceContext,
@@ -45,8 +41,7 @@ namespace hoshino_armed.src.Power
             }
 
             _isProcessing = true;
-            var damage = base.DynamicVars.Damage;
-            await CreatureCmd.Damage(choiceContext, base.Owner, damage.BaseValue, damage.Props, null, null);
+            await CreatureCmd.Damage(choiceContext, base.Owner, Amount, ValueProp.Move, null, null);
             await PowerCmd.Decrement(this);
             _isProcessing = false;
         }

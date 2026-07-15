@@ -26,4 +26,8 @@
 	    <HintPath>lib\STS2-RitsuLib.dll</HintPath>
 	  </Reference>
 	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="src\Relic\relics\" />
+	</ItemGroup>
 </Project>

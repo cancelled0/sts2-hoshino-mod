@@ -15,7 +15,7 @@ using MegaCrit.Sts2.Core.Entities.Powers;
 namespace hoshino_armed.src.Card.cards.rare
 {
     //肃穆
-    //1c，失去3点生命，获得1点力量，获得11点格挡，移除自身所有负面效果，消耗
+    //1c，失去6点生命，获得1点力量，获得11点格挡，移除自身所有负面效果，消耗
     public sealed class Solemnity : HoshinoCardModel
     {
         public override bool GainsBlock => true;
@@ -25,6 +25,7 @@ namespace hoshino_armed.src.Card.cards.rare
             ];
 
         protected override List<DynamicVar> CanonicalVars => [
+            new HpLossVar(6m),
             new BlockVar(11m, ValueProp.Move),
             new PowerVar<StrengthPower>(1m)
             ];
@@ -36,7 +37,7 @@ namespace hoshino_armed.src.Card.cards.rare
 
         protected override async Task OnPlay (PlayerChoiceContext context, CardPlay cardPlay)
         {
-            await CreatureCmd.Damage(context, base.Owner.Creature, 3m, ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move, this);
+            await CreatureCmd.Damage(context, base.Owner.Creature, base.DynamicVars.HpLoss.BaseValue, ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move, this);
             await PowerCmd.Apply<StrengthPower>(cardPlay.Target, base.DynamicVars["StrengthPower"].BaseValue, base.Owner.Creature, this);
             await CreatureCmd.GainBlock(cardPlay.Target, base.DynamicVars.Block.BaseValue, ValueProp.Move, cardPlay);
             foreach (PowerModel power in cardPlay.Target.Powers.ToList())
@@ -50,6 +51,7 @@ namespace hoshino_armed.src.Card.cards.rare
 
         protected override void OnUpgrade()
         {
+            base.DynamicVars.HpLoss.UpgradeValueBy(-1m);
             base.DynamicVars.Block.UpgradeValueBy(2m);
             base.DynamicVars["StrengthPower"].UpgradeValueBy(1m);//2点力量，13格挡
         }
